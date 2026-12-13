@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<Shell
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:CristeaAlexandraLab7"
+    x:Class="CristeaAlexandraLab7.AppShell"
+    Shell.FlyoutBehavior="Disabled">
+
+    <TabBar>
+        <ShellContent
+            Title="Welcome"
+            ContentTemplate="{DataTemplate local:MainPage}"
+            Route="MainPage" />
+
+        <ShellContent
+            Title="About"
+            ContentTemplate="{DataTemplate local:AboutPage}"
+            Route="AboutPage" />
+
+        <ShellContent
+            Title="My Shopping Lists"
+            ContentTemplate="{DataTemplate local:ListEntryPage}"
+            Route="ListEntryPage" />
+    </TabBar>
+
+</Shell>
