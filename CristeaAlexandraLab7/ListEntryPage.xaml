@@ -7,11 +7,17 @@
     x:Class="CristeaAlexandraLab7.ListEntryPage"
     Title="My Shopping Lists">
 
+
     <ContentPage.ToolbarItems>
         <ToolbarItem
-            Text="Add Shopping List"
-            Clicked="OnShopListAddedClicked" />
+        Text="Refresh"
+        Clicked="OnRefreshButtonClicked" />
+
+        <ToolbarItem
+        Text="Add Shopping List"
+        Clicked="OnShopListAddedClicked" />
     </ContentPage.ToolbarItems>
+
 
     <Grid RowDefinitions="Auto,*" Margin="20">
 
@@ -21,13 +27,18 @@
             Placeholder="Search shopping lists..."
             TextChanged="OnSearchTextChanged" />
 
-        <CollectionView
+        <RefreshView
             Grid.Row="1"
-            x:Name="collectionView"
-            SelectionMode="Single"
-            SelectionChanged="OnSelectionChanged">
+            x:Name="refreshView"
+            Refreshing="OnRefreshing">
 
-            <CollectionView.EmptyView>
+
+            <CollectionView
+                x:Name="collectionView"
+                SelectionMode="Single"
+                SelectionChanged="OnSelectionChanged">
+
+                <CollectionView.EmptyView>
                 <Label
                     Text="No shopping lists yet."
                     HorizontalOptions="Center" />
@@ -59,7 +70,7 @@
             </CollectionView.ItemTemplate>
 
         </CollectionView>
-
+        </RefreshView>
     </Grid>
 
 </ContentPage>

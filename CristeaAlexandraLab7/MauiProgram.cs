@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
 using CristeaAlexandraLab7.Data;
 
+using CristeaAlexandraLab7.Services;
+
 namespace CristeaAlexandraLab7
 {
     public static class MauiProgram
@@ -16,6 +18,7 @@ namespace CristeaAlexandraLab7
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            builder.Services.AddSingleton<RestService>();
             builder.Services.AddSingleton<ShoppingListDatabase>();
             builder.Services.AddSingleton<ListEntryPage>();
             builder.Services.AddTransient<ListPage>();

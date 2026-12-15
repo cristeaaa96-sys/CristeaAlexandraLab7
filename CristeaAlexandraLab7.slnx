@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="CristeaAlexandraLab7/CristeaAlexandraLab7.csproj" />
+  <Project Path="ShoppingListAPI/ShoppingListAPI.csproj" Id="5d78bc06-26e5-408e-99f4-ce946e2a5f00" />
 </Solution>

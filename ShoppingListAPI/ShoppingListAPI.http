@@ -1,0 +1,25 @@
+@ShoppingListAPI_HostAddress = http://localhost:5148
+
+GET {{ShoppingListAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST https://localhost:7238/api/ShopLists
+Content-Type: application/json
+
+{
+  "description": "Cumparaturi laborator 8",
+  "date": "2026-12-14T18:30:00"
+}
+
+###
+
+POST https://localhost:7238/api/ShopLists
+Content-Type: application/json
+
+{
+  "description": "Cumparaturi laborator 8",
+  "date": "2026-12-15T10:30:00",
+  "budget": 150.00
+}

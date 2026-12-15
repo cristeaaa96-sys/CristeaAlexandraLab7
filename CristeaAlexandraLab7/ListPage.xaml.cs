@@ -1,17 +1,16 @@
-using SQLite;
-using CristeaAlexandraLab7.Data;
 using CristeaAlexandraLab7.Models;
+using CristeaAlexandraLab7.Services;
 
 namespace CristeaAlexandraLab7;
 
 public partial class ListPage : ContentPage, IQueryAttributable
 {
-    readonly ShoppingListDatabase database;
+    readonly RestService restService;
 
-    public ListPage(ShoppingListDatabase database)
+    public ListPage(RestService restService)
     {
         InitializeComponent();
-        this.database = database;
+        this.restService = restService;
     }
 
     // Primeste lista transmisa prin navigare.
@@ -29,8 +28,9 @@ public partial class ListPage : ContentPage, IQueryAttributable
         }
     }
 
-    // Salveaza lista de cumparaturi.
-    async void OnSaveButtonClicked(object? sender, EventArgs e)
+    // Salveaza lista prin REST API.
+    async void OnSaveButtonClicked(
+        object? sender, EventArgs e)
     {
         var slist = (ShopList)BindingContext;
 
@@ -38,7 +38,7 @@ public partial class ListPage : ContentPage, IQueryAttributable
         {
             await DisplayAlertAsync(
                 "Date incomplete",
-                "Introduceți descrierea listei de cumpărături.",
+                "Introduceti descrierea listei de cumparaturi.",
                 "OK");
             return;
         }
@@ -47,29 +47,33 @@ public partial class ListPage : ContentPage, IQueryAttributable
         {
             await DisplayAlertAsync(
                 "Buget invalid",
-                "Introduceți un buget mai mare decât zero.",
+                "Introduceti un buget mai mare decat zero.",
                 "OK");
             return;
         }
 
-        slist.Date = DateTime.Now;
+        if (slist.ID == 0)
+        {
+            slist.Date = DateTime.Now;
+        }
 
         try
         {
-            await database.SaveShopListAsync(slist);
+            await restService.SaveShopListAsync(slist);
             await Shell.Current.GoToAsync("..");
         }
-        catch (SQLiteException)
+        catch (Exception ex)
         {
             await DisplayAlertAsync(
                 "Eroare",
-                "Există deja o listă cu această descriere.",
+                "Nu s-a putut salva lista: " + ex.Message,
                 "OK");
         }
     }
 
-    // Sterge lista de cumparaturi.
-    async void OnDeleteButtonClicked(object? sender, EventArgs e)
+    // Sterge lista prin REST API.
+    async void OnDeleteButtonClicked(
+        object? sender, EventArgs e)
     {
         var slist = (ShopList)BindingContext;
 
@@ -77,14 +81,25 @@ public partial class ListPage : ContentPage, IQueryAttributable
         {
             bool confirm = await DisplayAlertAsync(
                 "Confirmare",
-                $"Ștergeți lista „{slist.Description}”?",
+                $"Stergeti lista \"{slist.Description}\"?",
                 "Da",
                 "Nu");
 
             if (!confirm)
                 return;
 
-            await database.DeleteShopListAsync(slist);
+            try
+            {
+                await restService.DeleteShopListAsync(slist);
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlertAsync(
+                    "Eroare",
+                    "Nu s-a putut sterge lista: " + ex.Message,
+                    "OK");
+                return;
+            }
         }
 
         await Shell.Current.GoToAsync("..");

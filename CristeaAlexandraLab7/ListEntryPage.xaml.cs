@@ -1,16 +1,16 @@
-using CristeaAlexandraLab7.Data;
 using CristeaAlexandraLab7.Models;
+using CristeaAlexandraLab7.Services;
 
 namespace CristeaAlexandraLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly RestService restService;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(RestService restService)
     {
         InitializeComponent();
-        this.database = database;
+        this.restService = restService;
     }
 
     // Se executa de fiecare data cand pagina devine vizibila.
@@ -18,12 +18,24 @@ public partial class ListEntryPage : ContentPage
     {
         base.OnAppearing();
 
-        collectionView.ItemsSource =
-            await database.GetShopListsAsync();
+        try
+        {
+            collectionView.ItemsSource =
+                await restService.GetShopListsAsync();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync(
+                "Eroare",
+                "Nu s-au putut incarca listele: " + ex.Message,
+                "OK");
+        }
     }
 
     // Deschide pagina pentru adaugarea unei liste noi.
-    async void OnShopListAddedClicked(object? sender, EventArgs e)
+    async void OnShopListAddedClicked(
+        object? sender,
+        EventArgs e)
     {
         await Shell.Current.GoToAsync(
             nameof(ListPage),
@@ -51,21 +63,52 @@ public partial class ListEntryPage : ContentPage
                 ["ShopList"] = slist
             });
     }
+
     async void OnSearchTextChanged(
         object? sender,
         TextChangedEventArgs e)
     {
         string text = e.NewTextValue ?? string.Empty;
 
-        if (string.IsNullOrWhiteSpace(text))
+        try
         {
             collectionView.ItemsSource =
-                await database.GetShopListsAsync();
+                await restService.SearchShopListsAsync(text);
         }
-        else
+        catch (Exception ex)
         {
-            collectionView.ItemsSource =
-                await database.SearchShopListsAsync(text);
+            await DisplayAlertAsync(
+                "Eroare",
+                "Nu s-a putut efectua cautarea: " + ex.Message,
+                "OK");
         }
     }
+
+    private async void OnRefreshing(object sender, EventArgs e)
+    {
+        try
+        {
+            string text = searchBar.Text ?? string.Empty;
+
+            collectionView.ItemsSource =
+                await restService.SearchShopListsAsync(text);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync(
+                "Eroare",
+                "Nu s-au putut actualiza listele: " + ex.Message,
+                "OK");
+        }
+        finally
+        {
+            refreshView.IsRefreshing = false;
+        }
+    }
+    private void OnRefreshButtonClicked(object sender, EventArgs e)
+    {
+        refreshView.IsRefreshing = true;
+        OnRefreshing(sender, e);
+    }
+
 }
